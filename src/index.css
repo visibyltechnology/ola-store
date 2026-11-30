@@ -57,3 +57,16 @@
  .featured .product{flex:0 0 46%;min-width:0}
  .featured .prodimg{height:clamp(118px,34vw,155px)}
 }
+
+
+/* Compact payment choice tiles and live Save to Buy repayment estimate */
+.methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.methods button{min-width:0;min-height:66px;padding:9px 7px;font-size:clamp(11px,1.2vw,14px);line-height:1.25;text-align:center;border-radius:9px;overflow-wrap:anywhere}
+.methods button.selected{background:#174987;color:#fff;border-color:#174987}
+.installment-summary{margin:18px 0;padding:17px;background:#f0f5fa;border:1px solid #dce6f0;border-radius:12px;color:#203149}
+.installment-summary h3{font-size:17px;margin:0 0 12px}
+.installment-summary>div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #dce3eb;font-size:13px}
+.installment-summary .installment-highlight{align-items:center;margin:8px -5px 4px;padding:12px 8px;background:#e1edf8;border:0;border-radius:8px;color:#174987}
+.installment-highlight strong{font-size:21px}
+.installment-summary small{display:block;color:#65758a;font-size:11px;line-height:1.5;margin-top:8px}
+@media(max-width:650px){.methods{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}.methods button{min-height:64px;padding:8px 5px;font-size:11px;white-space:normal}.installment-summary{padding:14px}.installment-summary h3{font-size:15px}.installment-summary>div{font-size:12px}.installment-highlight strong{font-size:18px}}
