@@ -1,32 +1,39 @@
-import { useState, useEffect, useCallback } from 'react';
-
-interface StorageOptions<T> { key: string; initial: T; }
-
-export function useDebounce<T>(value: T, delay: number): T {
-  const [debounced, setDebounced] = useState<T>(value);
-  useEffect(() => {
-    const t = setTimeout(() => setDebounced(value), delay);
-    return () => clearTimeout(t);
-  }, [value, delay]);
-  return debounced;
+import {useEffect,useMemo,useState} from 'react';
+import {createClient,type User} from '@supabase/supabase-js';
+import {Search,ShoppingCart,UserRound,Menu,X,ArrowRight,Package,ShieldCheck,Heart,SlidersHorizontal,Plus,Pencil,Trash2,LogOut} from 'lucide-react';
+const url=import.meta.env.VITE_SUPABASE_URL as string|undefined, key=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string|undefined;
+const db=url&&key?createClient(url,key):null;
+type Product={id:string;name:string;brand?:string;category:string;description?:string;price:number;images?:string[];available?:boolean};
+const cats=['Televisions','Freezers','Phones & Tablets','Laptops & Computers','Home Appliances','Audio & Speakers','Accessories'];
+const cash=(n:number)=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(Number(n)||0);
+const pic=(p:Product)=>p.images?.find(Boolean)||'';
+export default function App(){
+ const [products,S]=useState<Product[]>([]),[busy,B]=useState(true),[err,E]=useState(''),[q,Q]=useState(''),[cat,C]=useState('All'),[user,U]=useState<User|null>(null),[admin,A]=useState(false);
+ const [login,L]=useState(false),[mode,M]=useState<'login'|'signup'>('login'),[email,EM]=useState(''),[password,PW]=useState(''),[name,N]=useState(''),[msg,MSG]=useState('');
+ const [cart,CT]=useState<Product[]>([]),[cartOpen,CO]=useState(false),[detail,D]=useState<Product|null>(null),[adminOpen,AO]=useState(false);
+ const [edit,ED]=useState<Product|null>(null),[form,F]=useState({name:'',brand:'',category:'Televisions',description:'',price:'',image:''});
+ const load=async()=>{if(!db){E('Store connection is not configured.');B(false);return;}B(true);const {data,error}=await db.from('products').select('*').eq('available',true).order('created_at',{ascending:false});if(error)E('Unable to load products. Refresh or contact the store.');else{S((data||[]) as Product[]);E('');}B(false);};
+ useEffect(()=>{load();if(!db)return;db.auth.getSession().then(({data})=>U(data.session?.user??null));const {data:{subscription}}=db.auth.onAuthStateChange((_e,s)=>U(s?.user??null));return()=>subscription.unsubscribe();},[]);
+ useEffect(()=>{if(!db||!user){A(false);return;}db.from('user_roles').select('role').eq('user_id',user.id).eq('role','admin').maybeSingle().then(({data})=>A(!!data));},[user]);
+ const visible=useMemo(()=>products.filter(p=>(cat==='All'||p.category.toLowerCase().includes(cat.toLowerCase())||cat.toLowerCase().includes(p.category.toLowerCase()))&&(!q||[p.name,p.brand,p.category].join(' ').toLowerCase().includes(q.toLowerCase()))),[products,cat,q]);
+ const add=(p:Product)=>{CT(v=>[...v,p]);CO(true);};
+ const auth=async(e:React.FormEvent)=>{e.preventDefault();if(!db)return;const r=mode==='login'?await db.auth.signInWithPassword({email,password}):await db.auth.signUp({email,password,options:{data:{full_name:name}}});MSG(r.error?.message||(mode==='signup'?'Account created. Check email if confirmation is required.':'Signed in.'));if(!r.error&&mode==='login')L(false);};
+ const save=async(e:React.FormEvent)=>{e.preventDefault();if(!db)return;const v={name:form.name,brand:form.brand||'Olas & Bs',category:form.category,description:form.description,price:Number(form.price),images:form.image?[form.image]:[],available:true};const r=edit?await db.from('products').update(v).eq('id',edit.id):await db.from('products').insert(v);if(r.error){alert(r.error.message);return;}ED(null);F({name:'',brand:'',category:'Televisions',description:'',price:'',image:''});load();};
+ const Card=({p}:{p:Product})=><article className="product-card"><button className="photo" onClick={()=>D(p)}>{pic(p)?<img src={pic(p)} alt={p.name}/>:<div className="placeholder"><Package/><span>OLAS & BS</span></div>}<small>QUALITY CHOICE</small></button><div className="pinfo"><span>{p.brand||p.category}</span><button className="pname" onClick={()=>D(p)}>{p.name}</button><b>{cash(p.price)}</b><button className="add" onClick={()=>add(p)}>Add to cart <ShoppingCart size={15}/></button></div></article>;
+ const row=(title:string,items:Product[])=>items.length>0&&<section className="section"><div className="heading"><div><small>SHOP OUR COLLECTION</small><h2>{title}</h2></div><button className="link" onClick={()=>{C(title==='Featured products'?'All':title);document.getElementById('catalogue')?.scrollIntoView({behavior:'smooth'});}}>View all →</button></div><div className="carousel">{items.map(p=><div className="slide" key={p.id}><Card p={p}/></div>)}</div></section>;
+ return <div>
+ <div className="top">GENUINE ELECTRONICS · TRUSTED SERVICE · DELIVERY AVAILABLE</div>
+ <header><div className="bar"><button className="brand" onClick={()=>scrollTo({top:0,behavior:'smooth'})}><b>O<span>&</span>B</b><span><strong>OLAS & BS</strong><small>NIG LTD · ELECTRONICS</small></span></button><div className="search"><Search/><input value={q} onChange={e=>Q(e.target.value)} placeholder="Search phones, TVs, freezers and more"/><button onClick={()=>document.getElementById('catalogue')?.scrollIntoView({behavior:'smooth'})}>Search</button></div><div className="actions"><button onClick={()=>L(true)}><UserRound/> <span>{user?'Account':'Sign in'}</span></button><button onClick={()=>CO(true)}><ShoppingCart/><span>Cart</span><i>{cart.length}</i></button><button className="hamb" onClick={()=>document.querySelector('nav')?.classList.toggle('show')}><Menu/></button></div></div><nav><button onClick={()=>C('All')}>Home</button>{cats.map(c=><button key={c} onClick={()=>{C(c);document.getElementById('catalogue')?.scrollIntoView({behavior:'smooth'});}}>{c}</button>)}{admin&&<button onClick={()=>AO(true)}>Admin dashboard</button>}</nav></header>
+ <main><section className="hero"><div className="hero-copy"><small>WELCOME TO OLAS & BS NIG LTD</small><h1>Upgrade your world<br/><em>with confidence.</em></h1><p>Shop quality electronics and home appliances at prices you can trust.</p><button onClick={()=>document.getElementById('catalogue')?.scrollIntoView({behavior:'smooth'})}>Explore products <ArrowRight size={17}/></button><label><ShieldCheck/> Trusted electronics retailer</label></div><div className="hero-art"><div className="tv"><div>SMART<br/><b>4K UHD</b></div></div><div className="fridge"><i/><i/></div><span>SMARTER LIVING<br/><b>STARTS HERE</b></span></div></section>
+ <div className="trust"><div><ShieldCheck/><b>Quality products<small>Carefully selected</small></b></div><div><Package/><b>Reliable delivery<small>Convenient shopping</small></b></div><div><Heart/><b>Customer first<small>Support you can trust</small></b></div></div>
+ {row('Featured products',products.slice(0,12))}
+ {row('Televisions',products.filter(p=>/television|\btv\b/i.test(p.category)))}
+ {row('Freezers',products.filter(p=>/freezer|refrigerator/i.test(p.category)))}
+ <section className="section" id="catalogue"><div className="heading"><div><small>FIND YOUR NEXT FAVOURITE</small><h2>{cat==='All'?'Shop all products':cat}</h2></div><div className="filter"><SlidersHorizontal/><select value={cat} onChange={e=>C(e.target.value)}><option>All</option>{cats.map(c=><option key={c}>{c}</option>)}</select></div></div>{busy?<p className="empty">Loading store catalogue…</p>:err?<p className="empty">{err}</p>:visible.length?<div className="grid">{visible.map(p=><Card key={p.id} p={p}/>)}</div>:<p className="empty">No products found. Try another category or search.</p>}</section></main>
+ <footer><b>O<span>&</span>B　OLAS & BS NIG LTD</b><p>Quality electronics you can trust.</p><small>© {new Date().getFullYear()} Olas & Bs NIG Ltd. All rights reserved.</small></footer>
+ {detail&&<div className="shade" onClick={()=>D(null)}><div className="modal detail" onClick={e=>e.stopPropagation()}><button className="x" onClick={()=>D(null)}><X/></button><div className="detail-pic">{pic(detail)?<img src={pic(detail)} alt={detail.name}/>:<Package/>}</div><div><small>{detail.brand||detail.category}</small><h2>{detail.name}</h2><b className="price">{cash(detail.price)}</b><p>{detail.description||'A quality product selected for your home and everyday needs.'}</p><button className="gold full" onClick={()=>{add(detail);D(null)}}>Add to cart</button></div></div></div>}
+ {cartOpen&&<div className="shade" onClick={()=>CO(false)}><aside className="drawer" onClick={e=>e.stopPropagation()}><div className="drawer-head"><h2>Your cart ({cart.length})</h2><button onClick={()=>CO(false)}><X/></button></div>{cart.map((p,i)=><div className="cartline" key={p.id+i}><span>{p.name}<small>{cash(p.price)}</small></span><button onClick={()=>CT(v=>v.filter((_,n)=>n!==i))}>Remove</button></div>)}<b className="subtotal">Subtotal: {cash(cart.reduce((s,p)=>s+Number(p.price),0))}</b><p className="notice">Checkout/payment processing is not enabled in this rebuild preview. No payment will be taken here.</p><button className="gold full" onClick={()=>{CO(false);L(true)}}>Sign in to continue</button></aside></div>}
+ {login&&<div className="shade" onClick={()=>L(false)}><div className="modal auth" onClick={e=>e.stopPropagation()}><button className="x" onClick={()=>L(false)}><X/></button><small>OLAS & BS CUSTOMER ACCOUNT</small><h2>{mode==='login'?'Welcome back':'Create account'}</h2><form onSubmit={auth}>{mode==='signup'&&<input required placeholder="Full name" value={name} onChange={e=>N(e.target.value)}/>}<input required type="email" placeholder="Email" value={email} onChange={e=>EM(e.target.value)}/><input required minLength={6} type="password" placeholder="Password" value={password} onChange={e=>PW(e.target.value)}/><button className="gold full">{mode==='login'?'Sign in':'Create account'}</button></form><p>{msg}</p><button className="link" onClick={()=>{M(mode==='login'?'signup':'login');MSG('')}}>{mode==='login'?'Create an account':'Sign in instead'}</button></div></div>}
+ {adminOpen&&<div className="shade" onClick={()=>AO(false)}><div className="modal admin" onClick={e=>e.stopPropagation()}><button className="x" onClick={()=>AO(false)}><X/></button><small>ADMIN PRODUCT MANAGEMENT</small><h2>Manage catalogue</h2><form onSubmit={save}><input required placeholder="Product name" value={form.name} onChange={e=>F({...form,name:e.target.value})}/><input placeholder="Brand" value={form.brand} onChange={e=>F({...form,brand:e.target.value})}/><select value={form.category} onChange={e=>F({...form,category:e.target.value})}>{cats.map(c=><option key={c}>{c}</option>)}</select><input required type="number" min="1" placeholder="Price (NGN)" value={form.price} onChange={e=>F({...form,price:e.target.value})}/><input placeholder="Image URL" value={form.image} onChange={e=>F({...form,image:e.target.value})}/><textarea placeholder="Description" value={form.description} onChange={e=>F({...form,description:e.target.value})}/><button className="gold full">{edit?'Update product':'Add product'} <Plus/></button></form><div className="adminlist">{products.map(p=><div key={p.id}><span>{p.name}<small>{cash(p.price)}</small></span><button onClick={()=>{ED(p);F({name:p.name,brand:p.brand||'',category:p.category,description:p.description||'',price:String(p.price),image:pic(p)})}}><Pencil/></button><button onClick={async()=>{if(db&&confirm('Hide this product from the storefront?')){await db.from('products').update({available:false}).eq('id',p.id);load()}}}><Trash2/></button></div>)}</div><button className="link" onClick={()=>db?.auth.signOut().then(()=>AO(false))}><LogOut/> Sign out</button></div></div>}
+ </div>
 }
-
-export function useLocalStorage<T>({ key, initial }: StorageOptions<T>) {
-  const [val, setVal] = useState<T>(() => {
-    try { const s = localStorage.getItem(key); return s ? (JSON.parse(s) as T) : initial; }
-    catch { return initial; }
-  });
-  const set = useCallback((v: T) => { setVal(v); localStorage.setItem(key, JSON.stringify(v)); }, [key]);
-  return [val, set] as const;
-}
-
-export const formatCurrency = (amount: number, currency = 'NGN'): string =>
-  new Intl.NumberFormat('en-NG', { style: 'currency', currency }).format(amount);
-
-export const slugify = (str: string): string =>
-  str.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-
-export const groupBy = <T>(arr: T[], key: keyof T): Record<string, T[]> =>
-  arr.reduce((acc, item) => {
-    const k = String(item[key]); if (!acc[k]) acc[k] = []; acc[k].push(item); return acc;
-  }, {} as Record<string, T[]>);
