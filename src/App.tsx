@@ -14,8 +14,30 @@ const title=(p:Product)=>p.name||p.title||"Product";
 const photo=(p:Product)=>p.image||p.imageUrl||p.images?.[0]||"/placeholder.svg";
 const ADMIN=(import.meta.env.VITE_ADMIN_EMAIL||"").toLowerCase();
 
-function Header({user,cartCount}:{user:User|null;cartCount:number}) { return <header className="top"><Link to="/" className="brand"><img src="/favicon.jpg"/> <span>OLAS & BS <small>NIG. LTD</small></span></Link><nav><Link to="/">Home</Link><Link to="/shop">Shop</Link><Link to="/cart">Cart ({cartCount})</Link>{user?<><Link to="/account">My account</Link>{ADMIN&&user.email?.toLowerCase()===ADMIN&&<Link to="/admin">Admin</Link>}<button className="linkbtn" onClick={()=>signOut(auth)}>Sign out</button></>:<Link to="/login">Sign in</Link>}</nav></header> }
-function Home({products}:{products:Product[]}) {return <><section className="hero"><div><p className="eyebrow">QUALITY ELECTRONICS. EASY PAYMENTS.</p><h1>Upgrade your home<br/>the smarter way.</h1><p>Shop trusted electronics and home appliances with flexible payment options.</p><Link className="btn" to="/shop">Shop products</Link></div><img src="/placeholder.svg" alt="Electronics"/></section><section className="section"><div className="sectionhead"><div><p className="eyebrow">OUR COLLECTION</p><h2>Featured products</h2></div><Link to="/shop">View all →</Link></div><ProductGrid products={products.slice(0,8)}/></section><section className="paystrip"><b>Buy and Pay Now</b><span>Save to Buy</span><span>Buy Now Pay Later</span></section></>}
+function Header({user,cartCount}:{user:User|null;cartCount:number}) {
+ const [search,setSearch]=useState("");
+ return <><div className="announcement">GENUINE ELECTRONICS · TRUSTED SERVICE · FLEXIBLE PAYMENTS</div><header className="top">
+  <Link to="/" className="brand"><img src={storeLogo} alt="Olas & Bs NIG Ltd"/></Link>
+  <form className="searchbar" onSubmit={e=>{e.preventDefault();window.location.href="/shop?search="+encodeURIComponent(search)}}><span>⌕</span><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search products"/></form>
+  <nav><Link to="/account" aria-label="Account">♙</Link><Link to="/cart" className="cartlink" aria-label="Cart">🛒 <small>{cartCount}</small></Link></nav>
+ </header><div className="mobile-nav"><Link to="/">Home</Link><Link to="/shop">Shop</Link><Link to="/cart">Cart ({cartCount})</Link>{user?<Link to="/account">Account</Link>:<Link to="/login">Sign in</Link>}</div></>;
+}
+function Home({products}:{products:Product[]}) {
+ const [slide,setSlide]=useState(0);
+ const slides=products.filter(p=>photo(p)&&photo(p)!="/placeholder.svg").slice(0,8);
+ useEffect(()=>{if(slides.length<2)return;const timer=window.setInterval(()=>setSlide(v=>(v+1)%slides.length),4200);return()=>window.clearInterval(timer)},[slides.length]);
+ const current=slides[slide];
+ const cats=Array.from(new Set(products.map(p=>p.category).filter(Boolean)));
+ return <><section className="hero">
+  <div className="hero-slides" aria-hidden="true">{slides.map((p,i)=><img key={p.id} src={photo(p)} alt="" className={i===slide?"active":""}/>)}</div>
+  <div className="hero-overlay"></div><div className="hero-copy"><p className="eyebrow">QUALITY ELECTRONICS. EASY PAYMENTS.</p><h1>Upgrade your home<br/><span>the smarter way.</span></h1><p>Shop trusted electronics and home appliances with flexible payment options.</p><Link className="btn hero-btn" to="/shop">Shop products <b>→</b></Link><div className="hero-dots">{slides.map((p,i)=><button key={p.id} aria-label={"Show slide "+(i+1)} className={i===slide?"active":""} onClick={()=>setSlide(i)} />)}</div></div>
+  <div className="hero-feature">{current&&<><img src={photo(current)} alt={title(current)}/><span>{title(current)}</span></>}</div>
+ </section>
+ <section className="benefits"><div><b>✓</b><span><strong>Quality products</strong><small>Trusted brands</small></span></div><div><b>↗</b><span><strong>Reliable delivery</strong><small>Convenient shopping</small></span></div><div><b>♡</b><span><strong>Flexible payments</strong><small>Pay your way</small></span></div></section>
+ {cats.length>0&&<section className="section category-section"><div className="sectionhead"><div><p className="eyebrow">EXPLORE THE STORE</p><h2>Shop by category</h2></div></div><div className="category-track">{cats.map(c=><Link key={c} to={"/shop?category="+encodeURIComponent(c!)}>{c}</Link>)}</div></section>}
+ <section className="section featured"><div className="sectionhead"><div><p className="eyebrow">OUR COLLECTION</p><h2>Featured products</h2></div><Link to="/shop">View all →</Link></div><ProductGrid products={products.slice(0,12)}/></section>
+ <section className="paystrip"><b>Buy and Pay Now</b><span>Save to Buy</span><span>Buy Now Pay Later</span></section></>;
+}
 function ProductGrid({products}:{products:Product[]}) {return <div className="products">{products.map(p=><Link to={"/product/"+p.id} className="product" key={p.id}><div className="prodimg"><img src={photo(p)} alt={title(p)}/></div><div className="prodinfo"><small>{p.category||p.brand||"Electronics"}</small><b>{title(p)}</b><strong>{money(p.price)}</strong></div></Link>)}</div>}
 function Shop({products}:{products:Product[]}) {return <main className="section"><p className="eyebrow">SHOP ONLINE</p><h1>All products</h1><ProductGrid products={products}/>{!products.length&&<p className="notice">Products will appear here once the Firebase products collection is accessible.</p>}</main>}
 function Detail({products,addToCart}:{products:Product[];addToCart:(p:Product)=>void}) {const {id}=useParams();const p=products.find(x=>x.id===id);return !p?<main className="section"><h2>Product not found</h2><Link to="/shop">Back to shop</Link></main>:<main className="detail"><img src={photo(p)} alt={title(p)}/><div><p className="eyebrow">{p.category||"OLAS & BS ELECTRONICS"}</p><h1>{title(p)}</h1><h2>{money(p.price)}</h2><p>{p.description||"Quality electronics and home appliances from Olas & Bs NIG Ltd."}</p><div className="detail-actions"><button className="btn" onClick={()=>addToCart(p)}>Add to Cart</button><Link className="btn" to={"/checkout/"+p.id}>Checkout Now</Link><Link className="btn outline" to={"/checkout/"+p.id+"?method=save"}>Save to Buy</Link></div><p className="muted">Buy Now Pay Later with Credably is available at checkout, subject to approval.</p></div></main>}
