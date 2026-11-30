@@ -15,8 +15,8 @@ const photo=(p:Product)=>p.image||p.imageUrl||p.images?.[0]||"/placeholder.svg";
 const ADMIN=(import.meta.env.VITE_ADMIN_EMAIL||"").toLowerCase();
 
 function Header({user,cartCount}:{user:User|null;cartCount:number}) {
- const [search,setSearch]=useState("");
- return <><div className="announcement">GENUINE ELECTRONICS · TRUSTED SERVICE · FLEXIBLE PAYMENTS</div><header className="top">
+ const [search,setSearch]=useState("");const [menuOpen,setMenuOpen]=useState(false);
+ return <><div className="announcement">GENUINE ELECTRONICS · TRUSTED SERVICE · FLEXIBLE PAYMENTS</div><header className="top"><button className="menu-trigger" aria-label="Open navigation menu" onClick={()=>setMenuOpen(true)}>☰</button>
   <Link to="/" className="brand"><img src={storeLogo} alt="Olas & Bs NIG Ltd"/></Link>
   <form className="searchbar" onSubmit={e=>{e.preventDefault();window.location.href="/shop?search="+encodeURIComponent(search)}}><span>⌕</span><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search products"/></form>
   <nav><Link to="/account" aria-label="Account">♙</Link><Link to="/cart" className="cartlink" aria-label="Cart">🛒 <small>{cartCount}</small></Link></nav>
