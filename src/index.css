@@ -91,3 +91,12 @@
 .auth-switch{margin:20px 0 0;text-align:center;color:#63748a;font-size:13px}
 .auth-switch button{border:0;background:transparent;color:#174f80;font-weight:800;text-decoration:underline;cursor:pointer;padding:4px}
 @media(max-width:650px){.auth{min-height:calc(100svh - 230px);padding:28px 14px;align-items:flex-start;padding-top:clamp(38px,10vh,90px)}.auth-panel{width:100%;padding:23px 19px;border-radius:15px}.auth-heading{margin-bottom:20px}.auth-field>input,.password-wrap input{height:52px;font-size:16px}.auth-submit{min-height:50px}.auth-switch{line-height:1.7}}
+
+
+/* Checkout delivery address fields */
+.delivery-heading{margin:24px 0 10px;color:#183653;font-size:19px}
+.section.narrow .panel textarea{display:block;width:100%;max-width:100%;min-height:76px;margin:8px 0 15px;padding:13px 14px;border:1px solid #d7e0eb;border-radius:10px;background:#fff;color:#172b43;font:inherit;font-size:15px;resize:vertical;box-sizing:border-box}
+.delivery-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 14px}
+.delivery-grid label{display:block;font-size:13px;font-weight:700;color:#30445c}
+.delivery-grid input{display:block;width:100%;min-width:0;margin-top:7px;box-sizing:border-box}
+@media(max-width:480px){.delivery-grid{grid-template-columns:1fr}}
