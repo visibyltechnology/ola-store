@@ -4,6 +4,8 @@ import { onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndP
 import { addDoc, collection, doc, getDocs, onSnapshot, orderBy, query, serverTimestamp, updateDoc } from "firebase/firestore";
 import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 import { auth, db, storage } from "./integrations/firebase/client";
+import storeLogo from "./assets/olas-bs-logo.jpg";
+import heroShowroom from "./assets/hero-showroom.jpg";
 
 type Product = { id:string; name?:string; title?:string; price?:number|string; image?:string; imageUrl?:string; images?:string[]; category?:string; brand?:string; description?:string; stock?:number };
 type Order = { id:string; customerName?:string; email?:string; productName?:string; total?:number; method?:string; status?:string; receiptUrl?:string; createdAt?:any };
