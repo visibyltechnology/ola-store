@@ -55,8 +55,8 @@ export default async function handler(req: any, res: any) {
         const product = JSON.parse(detail.slice(begin, end));
         const offer = product.offers || {};
         const price = Number(offer.price || 0);
-      const images = [...block.matchAll(/<img\b[^>]*>/gi)].map(m => m[0]);
-        if (!price || !images[0]) return null;
+        const productImages = Array.isArray(product.image) ? product.image : [product.image || card.image];
+        if (!price || !productImages[0]) return null;
         return {
           sourceId: card.id,
           source: "Fouani Nigeria",
@@ -68,9 +68,9 @@ export default async function handler(req: any, res: any) {
           brand: typeof product.brand === "object" ? product.brand?.name || "" : product.brand || "",
           price,
           category: category(product.name || card.name),
-          image: images[0],
-          imageUrl: images[0],
-          images,
+          image: productImages[0],
+          imageUrl: productImages[0],
+          images: productImages,
           stock: String(offer.availability || "").includes("InStock") ? 1 : 0,
           active: String(offer.availability || "").includes("InStock"),
           isActive: String(offer.availability || "").includes("InStock"),
