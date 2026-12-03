@@ -39,10 +39,10 @@ export default async function handler(req: any, res: any) {
       const anchor = block.match(/<a[^>]*class="imageLink"[^>]*>/i)?.[0] || "";
       const href = attr(anchor, "href");
       const name = block.match(/<img[^>]*title=["']([^"']+)["']/i)?.[1] || "";
-      const images = [...block.matchAll(/<img\\b[^>]*>/gi)].map(m => m[0]);
+      const images = [...block.matchAll(/<img\b[^>]*>/gi)].map(m => m[0]);
       const imageTag = images.find(tag => attr(tag, "src").includes("digitaloceanspaces.com"));
       const image = imageTag ? attr(imageTag, "src").replace("/thumb.webp", "/image.webp") : "";
-      const id = href.match(/\\/product\\/(\\d+)/)?.[1];
+      const id = href.match(/\/product\/(\d+)/)?.[1];
       if (id && name && image) cards.push({ id, name, url: new URL(href, base).toString(), image, available: !block.includes("out-of-stock.png") });
     }
     const products = await Promise.all(cards.map(async card => {
@@ -55,7 +55,7 @@ export default async function handler(req: any, res: any) {
         const product = JSON.parse(detail.slice(begin, end));
         const offer = product.offers || {};
         const price = Number(offer.price || 0);
-        const images = Array.isArray(product.image) ? product.image : [product.image || card.image];
+      const images = [...block.matchAll(/<img\b[^>]*>/gi)].map(m => m[0]);
         if (!price || !images[0]) return null;
         return {
           sourceId: card.id,
