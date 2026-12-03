@@ -19,5 +19,9 @@
     "@vitejs/plugin-react": "^4.0.0",
     "typescript": "^5.5.4",
     "vite": "^5.4.8"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "^1.14.7",
+    "undici": "^6.29.1"
   }
 }
