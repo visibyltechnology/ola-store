@@ -14,7 +14,7 @@ export default async function handler(req: any, res: any) {
     return response.text();
   };
   const attr = (tag: string, key: string) => {
-    const match = tag.match(new RegExp("\\b" + key + "=[\\"']([^\\"']*)[\\"']", "i"));
+    const match = tag.match(new RegExp("\\b" + key + '="([^"]*)"', "i"));
     return match ? match[1].replace(/&amp;/g, "&") : "";
   };
   const category = (name: string) => {
