@@ -233,3 +233,9 @@
  .admin-sidebar>button{font-size:9px;padding:7px 9px}
  .admin-stat-grid strong{font-size:17px}
 }
+
+.admin-nav{display:grid;gap:3px}
+@media(max-width:700px){
+ .admin-nav{display:flex;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding:1px 1px 7px}
+ .admin-nav>button{flex:0 0 auto;margin:0}
+}
