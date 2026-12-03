@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && request.auth.token.email == 'olasandbselectronics@gmail.com';
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /orders/{orderId} {
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending_review'
+        && request.resource.data.total is number
+        && request.resource.data.total > 0
+        && request.resource.data.productId is string
+        && request.resource.data.productName is string
+        && request.resource.data.method in ['full', 'save'];
+
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+
+      // Customers may append exactly one pending instalment receipt to their own order.
+      // They cannot change payment totals, statuses, order details, or existing receipts.
+      allow update: if isAdmin() || (
+        signedIn()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['installmentReceipts'])
+        && request.resource.data.installmentReceipts is list
+        && request.resource.data.installmentReceipts.size() == resource.data.get('installmentReceipts', []).size() + 1
+        && request.resource.data.installmentReceipts.hasAll(resource.data.get('installmentReceipts', []))
+        && request.resource.data.installmentReceipts[request.resource.data.installmentReceipts.size() - 1].status == 'pending_review'
+        && request.resource.data.installmentReceipts[request.resource.data.installmentReceipts.size() - 1].amount is number
+        && request.resource.data.installmentReceipts[request.resource.data.installmentReceipts.size() - 1].amount > 0
+      );
+
+      allow delete: if isAdmin();
+    }
+  }
+}
