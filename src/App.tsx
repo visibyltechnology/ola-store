@@ -82,7 +82,7 @@ function Admin({products}:{products:Product[]}) {
  const pending=orders.filter(o=>["pending_review","pending","awaiting_review"].includes(String(o.status||"").toLowerCase()));
  const saveOrders=orders.filter(isSave); const bnplOrders=orders.filter(isBnpl);
  const totalSales=orders.reduce((n,o)=>n+paid(o),0); const outstanding=orders.reduce((n,o)=>n+balance(o),0);
- const customers=Array.from(new Map(orders.map(o=>[String(o.email||o.uid||o.customerName||o.id),{name:o.customerName||"Customer",email:o.email||"",phone:o.phone||"",count:0,total:0}])).values());
+ const customers:any[]=Array.from(new Map<string,any>(orders.map(o=>[String(o.email||o.uid||o.customerName||o.id),{name:o.customerName||"Customer",email:o.email||"",phone:o.phone||"",count:0,total:0}])).values());
  orders.forEach(o=>{const c=customers.find(x=>x.email===o.email&&o.email||x.name===(o.customerName||"Customer"));if(c){c.count++;c.total+=amount(o.total);}});
  const visibleOrders=orders.filter(o=>{const hay=[o.customerName,o.email,o.phone,o.productName,o.method,o.status].join(" ").toLowerCase();return (!search||hay.includes(search.toLowerCase()))&&(statusFilter==="all"||String(o.status||"pending").toLowerCase()===statusFilter);});
  function reset(){setEditing(null);setName("");setPrice("");setCategory("");setDescription("");setFile(null);}
