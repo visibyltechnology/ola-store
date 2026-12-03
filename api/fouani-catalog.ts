@@ -21,7 +21,7 @@ export default async function handler(req: any, res: any) {
     const n = name.toLowerCase();
     if (/refrigerator|fridge|freezer/.test(n)) return "Refrigerators & Freezers";
     if (/washing machine|washer|dryer/.test(n)) return "Washing Machines";
-    if (/\\btv\\b|television|oled|qled|nanocell|monitor|projector/.test(n)) return "TVs & Displays";
+    if (/\btv\b|television|oled|qled|nanocell|monitor|projector/.test(n)) return "TVs & Displays";
     if (/soundbar|speaker|hi-fi|audio|headphone/.test(n)) return "Audio";
     if (/air conditioner|split ac|tower ac|portable ac/.test(n)) return "Air Conditioners";
     if (/inverter|battery|solar|generator|ups/.test(n)) return "Power Solutions";
